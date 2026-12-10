@@ -1,0 +1,53 @@
+<script>
+/* PC（マウス操作）のときだけ有効。スマホのスワイプ挙動は変更しない */
+(() => {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  document.querySelectorAll('.scroller').forEach(track => {
+    const wrap = track.closest('.scroller-wrap') || track.parentElement;
+    const prev = wrap.querySelector('.scroller-btn.prev');
+    const next = wrap.querySelector('.scroller-btn.next');
+    const step = () => { const c = track.querySelector('.animal-card'); return c ? c.getBoundingClientRect().width + 12 : track.clientWidth * 0.8; };
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 1;
+      if (prev) prev.disabled = track.scrollLeft < 20;
+      if (next) next.disabled = track.scrollLeft >= max;
+    };
+    prev && prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next && next.addEventListener('click', () => track.scrollBy({ left:  step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true }); update();
+
+    /* マウスホイール（縦）→ 横送り。端まで来たら通常どおりページをスクロール */
+    track.addEventListener('wheel', e => {
+      if (e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // Shift+ホイール／トラックパッドはブラウザ標準
+      const max = track.scrollWidth - track.clientWidth;
+      if ((e.deltaY < 0 && track.scrollLeft <= 20) || (e.deltaY > 0 && track.scrollLeft >= max - 1)) return;
+      e.preventDefault();
+      track.scrollBy({ left: e.deltaY > 0 ? step() : -step(), behavior: 'smooth' });
+    }, { passive: false });
+
+    /* マウスドラッグで横送り（離したら近いカードにスナップ） */
+    let startX = 0, startLeft = 0, dragging = false, moved = false;
+    track.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 4) { moved = true; track.classList.add('is-dragging'); }
+      if (moved) track.scrollLeft = startLeft - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dragging) return; dragging = false;
+      if (!moved) return;
+      const tl = track.getBoundingClientRect().left;
+      const snaps = [...track.children].map(c => track.scrollLeft + c.getBoundingClientRect().left - tl);
+      const target = snaps.reduce((a, b) => Math.abs(b - track.scrollLeft) < Math.abs(a - track.scrollLeft) ? b : a);
+      track.classList.remove('is-dragging');
+      track.scrollTo({ left: target, behavior: 'smooth' });
+    });
+    track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    track.addEventListener('dragstart', e => e.preventDefault());
+  });
+})();
+</script>

@@ -1,0 +1,23 @@
+/* v12への追加案（</style>直前に追記）— Playwrightで注入テスト済み */
+/* 1) ボタン文字の不自然な改行（Instagramフォロ／ー 等）を防ぐ */
+.btn{white-space:nowrap;letter-spacing:-.01em}
+.sns-pair .btn{font-size:12.5px;padding:10px 8px;gap:5px}
+.gift-card h3{word-break:keep-all;overflow-wrap:anywhere}   /* フードクリッ／プ 対策 */
+.dogrun-title{font-size:20px;word-break:keep-all}            /* ドッグラ／ン 対策 */
+/* 2) iPhone SE(667px)でもSNSボタンが固定バーより上に出るよう、ヒーロー高さを画面高に連動 */
+.hero-visual{height:clamp(300px,calc(100svh - 312px),458px)}
+@media (max-height:700px){
+  .hero-date-big{font-size:64px}.hero-grand{font-size:38px}
+  .benefit-chips{margin-bottom:8px}.campaign-period{margin-bottom:10px}.present-copy{margin-bottom:8px}
+}
+/* 3) 生体カードの1枚目が画面端に貼り付く（スナップ位置ずれ）対策 */
+.scroller{scroll-padding-inline:18px;padding-bottom:22px}      /* 影の切れも解消 */
+/* 4) テキストリンクのタップ領域 */
+.text-link{padding:12px 16px;margin-top:2px}
+/* 5) 小さすぎる注記 */
+.hero-location{font-size:10.5px}.support-foot{font-size:10.5px;line-height:1.6}
+.exclusion{font-size:12px}.card-label{font-size:11px}.off-badge span{font-size:9px}
+/* 6) コントラスト（白文字ボタン）: 濃いティール/オレンジに */
+:root{--teal-btn:#00807C;--orange-btn:#C9501C}
+.btn.solid,.btn.teal{background:var(--teal-btn)}
+.fixed-cta .gift{background:var(--orange-btn)}
